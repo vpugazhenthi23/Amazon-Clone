@@ -1,5 +1,5 @@
 //Name Export !
-import { cart, removeCart, updateQuantity } from "../data/cart.js";
+import { cart, removeCart, updateQuantity, updateDeliveryOption } from "../data/cart.js";
 import { products } from "../data/products.js";
 import { formatMoney } from "./utils/currency.js";
 import { hello } from "https://unpkg.com/supersimpledev@1.0.1/hello.esm.js";
@@ -25,16 +25,17 @@ cart.forEach((cartItem) => {
             matchingProduct = product;
         }
     });
-    let deliverDate;
+
+    let deliverPeriod;
     let deliverOption = cartItem.deliveryOptionId;
     deliveryOption.forEach((option) => {
         if (option.id === deliverOption) {
-            deliverDate = option;
+            deliverPeriod = option;
         }
+
     })
     const todaysDate = dayjs();
-    const deliveryDate = todaysDate.add(deliverDate.deliveryDays, 'days');
-    const dateFormat = deliveryDate.format('dddd, MMMM D');
+    const deliveryDate = todaysDate.add(deliverPeriod.deliveryDays, 'days'); const dateFormat = deliveryDate.format('dddd, MMMM D');
 
     productsResult += `
     
@@ -101,7 +102,9 @@ function deliveryOptionHTML(matchingProduct, cartItem) {
 
         const checkedItem = delivery.id === cartItem.deliveryOptionId;
         deliverHtml += `
-        <div class="delivery-option">   
+        <div class="delivery-option js-delivery-option"
+        data-product-id= "${matchingProduct.id}"
+        data-delivery-option-id= "${delivery.id}">   
                     <input type="radio"
                     ${checkedItem ? 'checked' : ''}
                     class="delivery-option-input"
@@ -181,4 +184,11 @@ document.querySelectorAll(".save-quantity-link").forEach((item) => {
         updateQuantity(saveId, newInput);
     });
 });
-
+document.querySelectorAll('.js-delivery-option')
+    .forEach((element) => {
+        element.addEventListener('click', () => {
+            const productId = element.dataset.productId;
+            const deliveryOptionId = element.dataset.deliveryOptionId;
+            updateDeliveryOption(productId, deliveryOptionId);
+        })
+    })

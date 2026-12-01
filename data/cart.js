@@ -14,7 +14,7 @@ if (!cart) {
 
 function cartStore() {
     localStorage.setItem('cart1', JSON.stringify(cart));
-    localStorage.setItem('quantity', JSON.stringify(getCartQuantity()));
+   /*  localStorage.setItem('quantity', JSON.stringify(getCartQuantity())); */
 
 }
 function getCartQuantity() {
@@ -84,5 +84,17 @@ export function updateQuantity(saveId, newInput) {
             item.quantity = newInput;
         }
     })
+    cartStore();
+}
+export function updateDeliveryOption(productId, deliveryOptionId){
+    let matchingProduct;
+
+    cart.forEach((cartItem) => {
+        if(productId === cartItem.productId){
+            matchingProduct = cartItem;
+        }
+    })
+
+    matchingProduct.deliveryOptionId = deliveryOptionId;
     cartStore();
 }
