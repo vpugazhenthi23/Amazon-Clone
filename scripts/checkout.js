@@ -1,6 +1,17 @@
+//Name Export !
 import { cart, removeCart, updateQuantity } from "../data/cart.js";
 import { products } from "../data/products.js";
 import { formatMoney } from "./utils/currency.js";
+import { hello } from "https://unpkg.com/supersimpledev@1.0.1/hello.esm.js";
+//Default Export !
+import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
+import { deliveryOption } from "../data/deliveryOption.js";
+
+hello();
+const todaysdate = dayjs();
+const deliverDate = todaysdate.add(7, 'days');
+const dateFormat = deliverDate.format('dddd, MMMM D');
+console.log(dateFormat);
 
 let productsResult = "";
 
@@ -14,6 +25,16 @@ cart.forEach((cartItem) => {
             matchingProduct = product;
         }
     });
+    let deliverDate;
+    let deliverOption = cartItem.deliveryOptionId;
+    deliveryOption.forEach((option) => {
+        if (option.id === deliverOption) {
+            deliverDate = option;
+        }
+    })
+    const todaysDate = dayjs();
+    const deliveryDate = todaysDate.add(deliverDate.deliveryDays, 'days');
+    const dateFormat = deliveryDate.format('dddd, MMMM D');
 
     productsResult += `
     
@@ -21,7 +42,7 @@ cart.forEach((cartItem) => {
         js-cart-item-${matchingProduct.id}
     ">
         <div class="delivery-date">
-            Delivery date: Tuesday, June 21
+            Delivery date: ${dateFormat}
         </div>
 
         <div class="cart-item-details-grid">
@@ -44,9 +65,9 @@ cart.forEach((cartItem) => {
                 Update
                 </span>
                  <span>
-                    <input class="quantity-input ip-quantity-${matchingProduct.id}" 
+                    <input class="quantity-input ip-quantity-${matchingProduct.id}
                      data-input-id = "${matchingProduct.id}">
-                    <span class="save-quantity-link link-primary js-key" 
+                    <span class="save-quantity-link link-primary" 
                         data-save-id="${matchingProduct.id}">
                      Save
                     </span>
@@ -62,51 +83,42 @@ cart.forEach((cartItem) => {
             <div class="delivery-options-title">
                 Choose a delivery option:
             </div>
-            <div class="delivery-option">
-                <input type="radio" checked
-                class="delivery-option-input"
-                name="delivery-option-${matchingProduct.id}">
-                <div>
-                <div class="delivery-option-date">
-                    Tuesday, June 21
-                </div>
-                <div class="delivery-option-price">
-                    FREE Shipping
-                </div>
-                </div>
-            </div>
-            <div class="delivery-option">
-                <input type="radio"
-                class="delivery-option-input"
-                name="delivery-option-${matchingProduct.id}">
-                <div>
-                <div class="delivery-option-date">
-                    Wednesday, June 15
-                </div>
-                <div class="delivery-option-price">
-                    $4.99 - Shipping
-                </div>
-                </div>
-            </div>
-            <div class="delivery-option">
-                <input type="radio"
-                class="delivery-option-input"
-                name="delivery-option-${matchingProduct.id}">
-                <div>
-                <div class="delivery-option-date">
-                    Monday, June 13
-                </div>
-                <div class="delivery-option-price">
-                    $9.99 - Shipping
-                </div>
-                </div>
-            </div>
+          ${deliveryOptionHTML(matchingProduct, cartItem)}
             </div>
         </div>
     </div>
 `;
 });
+function deliveryOptionHTML(matchingProduct, cartItem) {
+    let deliverHtml = '';
+    deliveryOption.forEach((delivery) => {
+        const todaysDate = dayjs();
+        const deliveryDate = todaysDate.add(delivery.deliveryDays, 'days');
+        const dateFormat = deliveryDate.format('dddd, MMMM D');
+        const deliverPrice = delivery.price === 0
+            ? 'FREE'
+            : `$${formatMoney(delivery.price)} -`;
 
+        const checkedItem = delivery.id === cartItem.deliveryOptionId;
+        deliverHtml += `
+        <div class="delivery-option">   
+                    <input type="radio"
+                    ${checkedItem ? 'checked' : ''}
+                    class="delivery-option-input"
+                    name="delivery-option-${matchingProduct.id}">
+                    <div>
+                    <div class="delivery-option-date">
+                        ${dateFormat}
+                    </div>
+                    <div class="delivery-option-price">
+                       ${deliverPrice}  Shipping
+                    </div>
+                    </div>
+                </div>
+        `
+    })
+    return deliverHtml;
+}
 document.querySelector(".js-order").innerHTML = productsResult;
 
 document.querySelector(".js-link").innerHTML = `${cart.length} Items`;
@@ -117,13 +129,12 @@ document.querySelectorAll(".js-delete").forEach((link) => {
     cartItem.addEventListener('keydown', (event) => {
         if (event.key === 'Delete') {
             link.click();
-            console.log('Deleted');
+            console.log(event.key);
         }
     })
     link.addEventListener("click", () => {
         removeCart(productId);
         cartItem.remove();
-
     });
 });
 
@@ -155,13 +166,13 @@ document.querySelectorAll(".save-quantity-link").forEach((item) => {
         const inputElement = document.querySelector(`.ip-quantity-${saveId}`);
         let newInput = Number(inputElement.value);
 
-        if (newInput > 0 && newInput < 100) {
+        if (newInput > 0 && newInput <= 100) {
             const quantityLabel = document.querySelector(`.label-quantity-${saveId}`);
             quantityLabel.innerHTML = newInput;
         }
 
         else {
-            alert(`You Reached the maximum quantuty of = ${newInput}`);
+            alert(`You Reached the maximum quantuty = ${newInput} (Min.100)`);
             newInput = 0;
             const quantityLabel = document.querySelector(`.label-quantity-${saveId}`);
             quantityLabel.innerHTML = newInput;
