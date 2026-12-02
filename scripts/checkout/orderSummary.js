@@ -1,11 +1,11 @@
 //Name Export !
 import { cart, removeCart, updateQuantity, updateDeliveryOption } from "../../data/cart.js";
-import { products } from "../../data/products.js";
+import { products, getProductValues } from "../../data/products.js";
 import { formatMoney } from "../utils/currency.js";
 import { hello } from "https://unpkg.com/supersimpledev@1.0.1/hello.esm.js";
 //Default Export !
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
-import { deliveryOption } from "../../data/deliveryOption.js";
+import { deliveryOption, getDeliveryOption } from "../../data/deliveryOption.js";
 
 hello();
 const todaysdate = dayjs();
@@ -19,24 +19,12 @@ export function rendorSummary() {
     cart.forEach((cartItem) => {
         const productId = cartItem.productId;
 
-        let matchingProduct;
+        const matchingProduct = getProductValues(productId);
+        let deliveryOptionId = cartItem.deliveryOptionId;
+        const deliverPeriod = getDeliveryOption(deliveryOptionId);
 
-        products.forEach((product) => {
-            if (productId === product.id) {
-                matchingProduct = product;
-            }
-        });
-
-        let deliverPeriod;
-        let deliverOption = cartItem.deliveryOptionId;
-        deliveryOption.forEach((option) => {
-            if (option.id === deliverOption) {
-                deliverPeriod = option;
-            }
-
-        })
         const todaysDate = dayjs();
-        const deliveryDate = todaysDate.add(deliverPeriod.deliveryDays, 'days'); 
+        const deliveryDate = todaysDate.add(deliverPeriod.deliveryDays, 'days');
         const dateFormat = deliveryDate.format('dddd, MMMM D');
 
         productsResult += `
