@@ -2,16 +2,10 @@
 import { cart, removeCart, updateQuantity, updateDeliveryOption } from "../../data/cart.js";
 import { products, getProductValues } from "../../data/products.js";
 import { formatMoney } from "../utils/currency.js";
-import { hello } from "https://unpkg.com/supersimpledev@1.0.1/hello.esm.js";
 //Default Export !
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
-import { deliveryOption, getDeliveryOption } from "../../data/deliveryOption.js";
-
-hello();
-const todaysdate = dayjs();
-const deliverDate = todaysdate.add(7, 'days');
-const dateFormat = deliverDate.format('dddd, MMMM D');
-console.log(dateFormat);
+import { deliveryOption, getDeliveryOption, getDeliveryDate } from "../../data/deliveryOption.js";
+import { rendorPaymentsSummary } from "./paymentSummary.js";
 
 export function rendorSummary() {
     let productsResult = "";
@@ -23,9 +17,7 @@ export function rendorSummary() {
         let deliveryOptionId = cartItem.deliveryOptionId;
         const deliverPeriod = getDeliveryOption(deliveryOptionId);
 
-        const todaysDate = dayjs();
-        const deliveryDate = todaysDate.add(deliverPeriod.deliveryDays, 'days');
-        const dateFormat = deliveryDate.format('dddd, MMMM D');
+        const dateFormat = getDeliveryDate(deliverPeriod);
 
         productsResult += `
         
@@ -83,9 +75,8 @@ export function rendorSummary() {
     function deliveryOptionHTML(matchingProduct, cartItem) {
         let deliverHtml = '';
         deliveryOption.forEach((delivery) => {
-            const todaysDate = dayjs();
-            const deliveryDate = todaysDate.add(delivery.deliveryDays, 'days');
-            const dateFormat = deliveryDate.format('dddd, MMMM D');
+            
+            const dateFormat = getDeliveryDate(delivery);
             const deliverPrice = delivery.price === 0
                 ? 'FREE'
                 : `$${formatMoney(delivery.price)} -`;
@@ -114,8 +105,6 @@ export function rendorSummary() {
     }
     document.querySelector(".js-order").innerHTML = productsResult;
 
-    document.querySelector(".js-link").innerHTML = `${cart.length} Items`;
-
     document.querySelectorAll(".js-delete").forEach((link) => {
         const productId = link.dataset.propertyId;
         const cartItem = document.querySelector(`.js-cart-item-${productId}`);
@@ -128,6 +117,8 @@ export function rendorSummary() {
         link.addEventListener("click", () => {
             removeCart(productId);
             cartItem.remove();
+
+            rendorPaymentsSummary();
         });
     });
 
@@ -172,6 +163,7 @@ export function rendorSummary() {
                 updateQuantity(saveId, newInput);
             }
             updateQuantity(saveId, newInput);
+            rendorPaymentsSummary();
         });
     });
     document.querySelectorAll('.js-delivery-option')
@@ -181,6 +173,7 @@ export function rendorSummary() {
                 const deliveryOptionId = element.dataset.deliveryOptionId;
                 updateDeliveryOption(productId, deliveryOptionId);
                 rendorSummary();
+                rendorPaymentsSummary();
             })
         })
 }
