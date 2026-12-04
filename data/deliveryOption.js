@@ -36,7 +36,6 @@ export function getDeliveryDate(deliveryOption) {
 
     while(remainingDays > 0){
         deliveryDate = deliveryDate.add(1, 'day');
-       
         if(!getWeekendDate(deliveryDate)){
             remainingDays--; //remainingDays = remainingDays -1;
         }
