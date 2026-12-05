@@ -1,6 +1,6 @@
 import { addToCart, cart, loadCartStorage } from '../../data/cart.js';
 
-describe('test suite: add to cart', () => {
+describe('test suite : add to cart', () => {
   it('add an existing product to the cart', () => {
 
     spyOn(localStorage, 'setItem');
@@ -15,8 +15,7 @@ describe('test suite: add to cart', () => {
     })
 
     loadCartStorage();
-
-
+    
     addToCart('e43638ce-6aa0-4b85-b27f-e1d07eb678c6', 'Test Product', { value: 1 }, document.createElement('div'));
     expect(cart.length).toEqual(1);
     expect(localStorage.setItem).toHaveBeenCalledTimes(1);
@@ -32,8 +31,7 @@ describe('test suite: add to cart', () => {
     spyOn(localStorage, 'getItem').and.callFake(() => {
       return JSON.stringify([]);
     })
-    console.log(localStorage.getItem('cart'));
-    loadCartStorage();
+        loadCartStorage();
 
     addToCart('e43638ce-6aa0-4b85-b27f-e1d07eb678c6', 'Test Product', { value: 1 }, document.createElement('div'));
     expect(cart.length).toEqual(1);

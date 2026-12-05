@@ -21,7 +21,8 @@ export function rendorSummary() {
 
         productsResult += `
         
-        <div class="cart-item-container 
+        <div class="cart-item-container
+            js-cart-item-container 
             js-cart-item-${matchingProduct.id}
         ">
             <div class="delivery-date">
@@ -39,7 +40,8 @@ export function rendorSummary() {
                 <div class="product-price">
                     $${formatMoney(matchingProduct.priceCents)}
                 </div>
-                <div class="product-quantity">
+                <div class="product-quantity
+                js-cart-quantity-${matchingProduct.id}">
                     <span>
                     Quantity: <span class="quantity-label label-quantity-${matchingProduct.id}">${cartItem.quantity}</span>
                     </span>     
@@ -55,7 +57,8 @@ export function rendorSummary() {
                         Save
                         </span>
                     </span>
-                    <span class="delete-quantity-link link-primary js-delete"
+                    <span class="delete-quantity-link link-primary js-delete
+                    js-delete-item-${matchingProduct.id}"
                     data-property-id = "${matchingProduct.id}">
                     Delete
                     </span>
@@ -177,4 +180,3 @@ export function rendorSummary() {
             })
         })
 }
-rendorSummary();
