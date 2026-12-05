@@ -1,6 +1,11 @@
-export let cart = JSON.parse(localStorage.getItem('cart1'));
+export let cart;
 
-if (!cart) {
+loadCartStorage()
+
+export function loadCartStorage(){
+    cart = JSON.parse(localStorage.getItem('cart1'));
+
+    if (!cart) {
     cart = [{
         productId: 'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
         quantity: 2,
@@ -10,6 +15,7 @@ if (!cart) {
         quantity: 1,
         deliveryOptionId: '2',
     }];
+    }
 }
 
 function cartStore() {
